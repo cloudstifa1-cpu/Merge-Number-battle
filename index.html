@@ -18,7 +18,7 @@
     h1{font-size:22px;font-weight:900;letter-spacing:.15em;background:linear-gradient(90deg,#FF3CAC,#00D4FF,#3BFF73);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
     .maxlabel{font-size:10px;color:#ffffffcc;letter-spacing:.2em;}
     .players{display:flex;gap:8px;width:100%;max-width:380px;margin-bottom:14px;}
-    .player{flex:1;border-radius:14px;padding:10px 12px;transition:all .3s;}
+    .player{flex:1;min-width:0;border-radius:14px;padding:10px 12px;transition:all .3s;}
     .player.active{background:linear-gradient(135deg,rgba(0,212,255,.12),rgba(120,77,255,.12));border:1.5px solid #00D4FF33;box-shadow:0 0 24px rgba(0,212,255,.1);}
     .player.inactive{background:rgba(255,255,255,.03);border:1.5px solid #ffffff0f;}
     .phead{display:flex;justify-content:space-between;align-items:baseline;}
@@ -27,8 +27,9 @@
     .pbest{font-size:9px;color:#ffffffcc;letter-spacing:.1em;}
     .pscore{font-size:28px;font-weight:900;line-height:1.1;margin-top:2px;}
     .active .pscore{color:#fff;text-shadow:0 0 20px rgba(0,212,255,.5);}.inactive .pscore{color:#ffffffdd;}
-    .hand{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap;}
-    .htile{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:-.02em;}
+    .hand{display:flex;gap:3px;margin-top:8px;align-items:center;}
+    .htile{width:32px;height:32px;flex-shrink:0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;letter-spacing:-.02em;}
+    .more{font-size:13px;font-weight:700;color:#fff;padding:0 2px;white-space:nowrap;}
     .htile.next{animation:pulse 1.4s ease-in-out infinite;}
     @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
     .grid-wrap{padding:10px;border-radius:18px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.06);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden;}
@@ -175,7 +176,7 @@ function renderGrid(mergeKeys=null,winKeys=null,fallingKeys=null,dropKeys=null){
 function renderPlayers(){
   document.getElementById("players").innerHTML=players.map((p,i)=>{
     const a=i===(turn%2)&&!gameOver;
-    const th=p.tiles.map((t,ti)=>{const l=cl(t),mc=MC[l]||"#fff",nx=ti===0&&a;return`<div class="htile${nx?" next":""}" style="background:${nx?mc+"22":"rgba(255,255,255,.04)"};border:1.5px solid ${nx?mc:"rgba(255,255,255,.15)"};color:${nx?mc:"#ffffffbb"};box-shadow:${nx?`0 0 8px ${mc}88`:"none"};">${l}</div>`;}).join("");
+    const th=p.tiles.slice(0,4).map((t,ti)=>{const l=cl(t),mc=MC[l]||"#fff",nx=ti===0&&a;return`<div class="htile${nx?" next":""}" style="background:${nx?mc+"22":"rgba(255,255,255,.04)"};border:1.5px solid ${nx?mc:"rgba(255,255,255,.15)"};color:${nx?mc:"#ffffffbb"};box-shadow:${nx?`0 0 8px ${mc}88`:"none"};">${l}</div>`;}).join("");
     return`<div class="player ${a?"active":"inactive"}"><div class="phead"><span class="pname">${p.name}${a?" ▶":""}</span><span class="pbest">BEST ${p.bestTile}</span></div><div class="pscore">${p.score.toLocaleString()}</div><div class="hand">${th}${!p.tiles.length?'<span style="font-size:10px;color:#ffffffbb">empty</span>':""}</div></div>`;
   }).join("");
 }
