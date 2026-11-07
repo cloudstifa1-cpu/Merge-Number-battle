@@ -132,7 +132,9 @@ function mergeOnce(grid,maxN,pref){
   return{grid:ng,info,maxN:newMax};
 }
 function gravity(grid){const g=grid.map(r=>[...r]);for(let c=0;c<GS;c++){const s=[];for(let r=0;r<GS;r++)if(g[r][c]!==0)s.push(g[r][c]);for(let r=GS-1;r>=0;r--)g[r][c]=s.length?s.pop():0;}return g;}
-function refill(grid,maxN){const ng=grid.map(r=>[...r]),sp=new Set();for(let r=0;r<GS;r++)for(let c=0;c<GS;c++)if(ng[r][c]===0){ng[r][c]=Math.floor(Math.random()*maxN)+1;sp.add(r*GS+c);}return{grid:ng,spawned:sp};}
+// New tiles never land in a way that makes a free match, so nobody gets lucky combo points
+function grpSize(g,r,c){const v=g[r][c],seen=new Set([r*GS+c]),st=[[r,c]];while(st.length){const[a,b]=st.pop();for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const nr=a+dr,nc=b+dc,k=nr*GS+nc;if(nr>=0&&nr<GS&&nc>=0&&nc<GS&&!seen.has(k)&&g[nr][nc]===v){seen.add(k);st.push([nr,nc]);}}}return seen.size;}
+function refill(grid,maxN){const ng=grid.map(r=>[...r]),sp=new Set();for(let r=0;r<GS;r++)for(let c=0;c<GS;c++)if(ng[r][c]===0){const opts=Array.from({length:maxN},(_,i)=>i+1).sort(()=>Math.random()-.5);let v=opts[0];for(const o of opts){ng[r][c]=o;if(grpSize(ng,r,c)<3){v=o;break;}}ng[r][c]=v;sp.add(r*GS+c);}return{grid:ng,spawned:sp};}
 
 function applyCard(grid,r,c,card,mx){
   const g=grid.map(x=>[...x]);
