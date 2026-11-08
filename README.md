@@ -1,4 +1,4 @@
-# Merge Grid
+# Merge Titans
 
 Merge-number battle game. 1 player vs computer, or 2 players on one phone.
 

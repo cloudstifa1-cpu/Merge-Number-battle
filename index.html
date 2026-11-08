@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <link rel="manifest" href="manifest.json"/>
-  <title>Merge Grid</title>
+  <title>Merge Titans</title>
   <style>@font-face{font-family:Orbitron;font-weight:700;src:url(fonts/orbitron-latin-700-normal.woff2) format("woff2");}@font-face{font-family:Orbitron;font-weight:900;src:url(fonts/orbitron-latin-900-normal.woff2) format("woff2");}</style>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;}
@@ -98,7 +98,7 @@
 <div id="splash"><div class="sp sp1">EverLife</div><div class="sp sp2">Software</div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove();},3700);</script>
 <div id="root">
-  <div class="header"><h1>MERGE GRID</h1><div class="maxlabel" id="maxlabel">MAX 5</div></div>
+  <div class="header"><h1>MERGE TITANS</h1><div class="maxlabel" id="maxlabel">MAX 5</div></div>
   <div class="players" id="players"></div>
   <div class="grid-wrap"><div class="grid-dots"></div><div class="grid" id="grid"></div></div>
   <div class="hint" id="hint"></div>
@@ -320,7 +320,7 @@ function hideAll(){for(const id of["menu","how","settings"])document.getElementB
 function chip(k,v,label){return`<button class="chip${S[k]===v?" on":""}" data-k="${k}" data-v='${JSON.stringify(v)}'>${label}</button>`;}
 function showMenu(){
   gen++;busy=false;hideAll();const d=S.diff,rec=ST[d]||[0,0],el=document.getElementById("menu");el.hidden=false;
-  el.innerHTML=`<h2>MERGE GRID</h2>
+  el.innerHTML=`<h2>MERGE TITANS</h2>
   <button class="big" onclick="startGame(1)">1 PLAYER<div class="sub">YOU vs COMPUTER</div></button>
   <div class="srow">${chip('diff','easy','EASY')}${chip('diff','medium','MEDIUM')}${chip('diff','hard','HARD')}</div>
   <button class="big p2" onclick="startGame(2)">2 PLAYERS<div class="sub">PASS THE PHONE</div></button>
