@@ -119,7 +119,9 @@ function load(k,d){try{return Object.assign({},d,JSON.parse(localStorage.getItem
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 const DEF={winBy:'score',combos:true,length:9,threes:true,power:true,diff:'medium',sound:true,buzz:true};
 let S=load('mg_settings',DEF);
-let ST=load('mg_stats',{best1p:0,easy:[0,0],medium:[0,0],hard:[0,0]});
+let ST=load('mg_stats',{best1p:0,easy:[0,0],medium:[0,0],hard:[0,0],expert:[0,0]});
+// v2.9: old Hard became Expert, so its win/loss record moves there
+if(!ST.v29){ST.expert=ST.hard;ST.hard=[0,0];ST.v29=true;save('mg_stats',ST);}
 
 // Card odds: ±1 ≈45%, ±2 ≈43%, ±3 ≈12% (rare). Power cards ≈6% when on.
 function randCard(){
@@ -138,14 +140,16 @@ function hasMerge(g){const vis=new Set();for(let r=0;r<GS;r++)for(let c=0;c<GS;c
 const START_MAX=7; // numbers start at 1-7 (was 1-5) so the opening has fewer easy matches
 function makeGrid(){let g;do{g=Array.from({length:GS},()=>Array.from({length:GS},()=>Math.floor(Math.random()*START_MAX)+1));}while(hasMerge(g));return g;}
 
-function mergeOnce(grid,maxN,pref){
+function mergeOnce(grid,maxN,pref,focus){
   const vis=new Set(),merges=[];
   for(let r=0;r<GS;r++)for(let c=0;c<GS;c++){const k=r*GS+c;if(vis.has(k))continue;const v=grid[r][c];if(v===0){vis.add(k);continue;}const grp=flood(grid,r,c,v,vis);if(grp.length>=3)merges.push({v,grp:grp.sort((a,b)=>a[0]-b[0]||a[1]-b[1])});}
   if(!merges.length)return null;
   const ng=grid.map(r=>[...r]);let newMax=maxN,info=[];
-  for(const{v,grp}of merges){const hit=pref&&grp.find(([a,b])=>a===pref[0]&&b===pref[1]),[r0,c0]=hit||grp[0],nv=v+1;ng[r0][c0]=nv;if(nv>newMax)newMax=nv;for(const[rr,cc]of grp)if(rr!==r0||cc!==c0)ng[rr][cc]=0;info.push({nv,grp,winner:[r0,c0]});}
+  for(const{v,grp}of merges){const hit=(pref&&grp.find(([a,b])=>a===pref[0]&&b===pref[1]))||(focus&&grp.filter(([a,b])=>focus.has(a*GS+b)).sort((x,y)=>y[0]-x[0]||x[1]-y[1])[0]),[r0,c0]=hit||grp[0],nv=v+1;ng[r0][c0]=nv;if(nv>newMax)newMax=nv;for(const[rr,cc]of grp)if(rr!==r0||cc!==c0)ng[rr][cc]=0;info.push({nv,grp,winner:[r0,c0]});}
   return{grid:ng,info,maxN:newMax};
 }
+// cells a falling tile landed in (chain merges unite there, like a tapped merge)
+function landed(pre,post){const k=new Set();for(let c=0;c<GS;c++)for(let r=0;r<GS;r++)if(post[r][c]!==0&&pre[r][c]===0)k.add(r*GS+c);return k;}
 function gravity(grid){const g=grid.map(r=>[...r]);for(let c=0;c<GS;c++){const s=[];for(let r=0;r<GS;r++)if(g[r][c]!==0)s.push(g[r][c]);for(let r=GS-1;r>=0;r--)g[r][c]=s.length?s.pop():0;}return g;}
 // New tiles never land in a way that makes a free match, so nobody gets lucky combo points
 function grpSize(g,r,c){const v=g[r][c],seen=new Set([r*GS+c]),st=[[r,c]];while(st.length){const[a,b]=st.pop();for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const nr=a+dr,nc=b+dc,k=nr*GS+nc;if(nr>=0&&nr<GS&&nc>=0&&nc<GS&&!seen.has(k)&&g[nr][nc]===v){seen.add(k);st.push([nr,nc]);}}}return seen.size;}
@@ -242,11 +246,11 @@ async function handleClick(r,c,fromCPU){
   if(card==='x2')sfx.power();else sfx.tap();
   grid=applyCard(grid,r,c,card,maxN);
   const pref=hasZero(grid)?null:[r,c]; // merge lands on the tapped tile
+  let focus=null; // after tiles fall, the next merge lands where they dropped
   if(hasZero(grid)){
     renderGrid();await w(150);
     const preG=grid.map(r=>[...r]);grid=gravity(grid);
-    const dropK=new Set();
-    for(let col=0;col<GS;col++)for(let row=0;row<GS;row++)if(grid[row][col]!==0&&preG[row][col]===0)dropK.add(row*GS+col);
+    const dropK=landed(preG,grid);focus=dropK;
     renderGrid(null,null,null,dropK);await w(260);
     const{grid:filled,spawned}=refill(grid,curMax);grid=filled;
     renderGrid(null,null,spawned);await w(440);
@@ -254,7 +258,7 @@ async function handleClick(r,c,fromCPU){
   renderGrid();await w(90);
   let step=0;
   while(true){
-    const res=mergeOnce(grid,curMax,step===0?pref:null);if(!res)break;step++;
+    const res=mergeOnce(grid,curMax,step===0?pref:null,focus);if(!res)break;step++;
     const mKeys=new Set(),wKeys=new Set();
     for(const{grp,winner}of res.info){for(const[rr,cc]of grp)mKeys.add(rr*GS+cc);wKeys.add(winner[0]*GS+winner[1]);}
     renderGrid(mKeys,null);await w(320);
@@ -263,8 +267,7 @@ async function handleClick(r,c,fromCPU){
     curMax=res.maxN;grid=res.grid;
     renderGrid(null,wKeys);await w(380);
     const preG=grid.map(r=>[...r]);grid=gravity(grid);
-    const dropK=new Set();
-    for(let col=0;col<GS;col++)for(let row=0;row<GS;row++)if(grid[row][col]!==0&&preG[row][col]===0)dropK.add(row*GS+col);
+    const dropK=landed(preG,grid);focus=dropK;
     renderGrid(null,null,null,dropK);await w(260);
     const{grid:filled,spawned}=refill(grid,curMax);grid=filled;
     renderGrid(null,null,spawned);await w(440);
@@ -309,10 +312,10 @@ function undo(){
 // Computer player
 function evalMove(g0,r,c,card,mx){
   let g=applyCard(g0,r,c,card,mx),pts=0,best=0,n=0,step=0;
-  const pref=hasZero(g)?null:[r,c];if(pref===null)g=gravity(g);
-  for(;;){const res=mergeOnce(g,mx,step===0?pref:null);if(!res)break;step++;
+  const pref=hasZero(g)?null:[r,c];let focus=null;if(pref===null){const p0=g;g=gravity(g);focus=landed(p0,g);}
+  for(;;){const res=mergeOnce(g,mx,step===0?pref:null,focus);if(!res)break;step++;
     for(const{nv,grp}of res.info){pts+=scoreMerge(nv,grp.length,step);n++;if(nv>best)best=nv;}
-    mx=res.maxN;g=gravity(res.grid);}
+    mx=res.maxN;g=gravity(res.grid);focus=landed(res.grid,g);}
   return pts+n*25+best*(S.winBy==='tile'?60:15);
 }
 async function cpuMove(){
@@ -323,6 +326,7 @@ async function cpuMove(){
   opts.sort((a,b)=>b.s-a.s);
   const any=n=>opts[Math.floor(Math.random()*Math.min(n,opts.length))];
   let pick=opts[0];
+  if(gameDiff==='hard'&&opts.length>1&&Math.random()<.25)pick=opts[1+Math.floor(Math.random()*Math.min(2,opts.length-1))]; // hard: a lesser move about 1 in 4
   if(gameDiff==='medium')pick=any(3);
   if(gameDiff==='easy'){const m=opts.filter(o=>o.s>20);pick=m.length&&(players[1].tiles.length<=2||Math.random()<.55)?m[m.length-1-Math.floor(Math.random()*Math.ceil(m.length/2))]:any(opts.length);} // easy: weakest merges, so it keeps earning cards
   const cell=document.getElementById("grid").children[pick.r*GS+pick.c];if(cell)cell.style.outline="3px solid #fff";
@@ -339,7 +343,7 @@ function showMenu(){
   el.innerHTML=`<h2>MERGE TITANS</h2>
   ${sv?`<button class="big cont" onclick="continueGame()">CONTINUE<div class="sub">${svTxt}</div></button><button class="small" onclick="restartGame()">RESTART THIS GAME</button><div class="sub newnote">or start a new game:</div>`:""}
   <button class="big" onclick="startGame(1)">1 PLAYER<div class="sub">YOU vs COMPUTER</div></button>
-  <div class="srow">${chip('diff','easy','EASY')}${chip('diff','medium','MEDIUM')}${chip('diff','hard','HARD')}</div>
+  <div class="srow">${chip('diff','easy','EASY')}${chip('diff','medium','MEDIUM')}${chip('diff','hard','HARD')}${chip('diff','expert','EXPERT')}</div>
   <button class="big p2" onclick="startGame(2)">2 PLAYERS<div class="sub">PASS THE PHONE</div></button>
   <div class="srow"><button class="small" onclick="showHow()">HOW TO PLAY</button><button class="small" onclick="showSettings()">SETTINGS</button></div>
   <div class="stats">BEST SCORE ${ST.best1p.toLocaleString()}<br/>vs CPU (${d.toUpperCase()}): ${rec[0]} WIN${rec[0]===1?'':'S'} · ${rec[1]} LOSS${rec[1]===1?'':'ES'}</div>`;
