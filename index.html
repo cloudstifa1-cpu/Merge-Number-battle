@@ -37,7 +37,6 @@
     .grid{display:grid;grid-template-columns:repeat(5,64px);gap:6px;position:relative;}
     .cell{width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:-.02em;cursor:pointer;position:relative;overflow:hidden;}
     .cell .shine{position:absolute;top:0;left:0;right:0;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,transparent 100%);border-radius:12px 12px 0 0;pointer-events:none;}
-    .cell .num{position:relative;z-index:1;}
     .cell:active{transform:scale(.93);}
 
     /* Merge: losers shrink to nothing */
@@ -173,8 +172,8 @@ function newHand(){return Array.from({length:gameLen},randCard);}
 function buildCell(v,cls,clickable,r,c){
   const pal=gp(v),div=document.createElement("div");
   div.className="cell"+(cls?" "+cls:"");
-  div.style.cssText=`background:${v===0?"rgba(255,255,255,.03)":pal.bg};border:1px solid ${v===0?"rgba(255,255,255,.05)":pal.glow+"44"};color:${v===0?"transparent":pal.text};box-shadow:${v>0?`0 0 18px ${pal.glow}99,0 2px 8px rgba(0,0,0,.5)`:"none"};font-size:${v>=10?"18px":"22px"};`;
-  if(v>0){const sh=document.createElement("div");sh.className="shine";div.appendChild(sh);const n=document.createElement("span");n.className="num";n.textContent=v;n.style.textShadow=`0 0 4px rgba(255,255,255,.85),0 0 10px ${pal.glow},0 0 18px ${pal.glow}`;div.appendChild(n);}
+  div.style.cssText=`background:${v===0?"rgba(255,255,255,.03)":pal.bg};border:1px solid ${v===0?"rgba(255,255,255,.05)":pal.glow+"44"};color:${v===0?"transparent":pal.text};box-shadow:${v>0?`0 0 14px ${pal.glow}77,0 2px 8px rgba(0,0,0,.5)`:"none"};font-size:${v>=10?"18px":"22px"};`;
+  if(v>0){const sh=document.createElement("div");sh.className="shine";div.appendChild(sh);div.appendChild(document.createTextNode(v));}
   if(clickable&&v>0)div.addEventListener("click",()=>handleClick(r,c));
   return div;
 }
