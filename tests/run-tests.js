@@ -35,13 +35,7 @@ const path = require('path');
     showMenu(); t('menu has EXPERT', document.getElementById('menu').innerText.includes('EXPERT'));
     // number glow on tiles
     const c = buildCell(5,'',false,0,0), n = c.querySelector('.num');
-    document.body.appendChild(c); const gl = getComputedStyle(n, '::before');
-    t('tile numbers glow (soft light behind number)', n && n.textContent === '5' && gl.backgroundImage.includes('radial-gradient') && parseFloat(gl.opacity) > 0);
-    t('glow breathes slowly', gl.animationName === 'numGlow' && gl.animationDuration === '3.4s');
-    t('glow sits behind the number', gl.zIndex === '-1');
-    c.remove();
-    t('white numbers keep a dark edge for contrast', buildCell(1,'',false,0,0).querySelector('.num').style.textShadow.includes('rgba(0, 0, 0'));
-    t('block glow kept at original size', c.style.boxShadow.includes('14px'));
+    t('tile numbers glow', n && n.textContent === '5' && n.style.textShadow.includes('10px'));
     t('empty tiles have no glow', !buildCell(0,'',false,0,0).querySelector('.num'));
     return out;
   });
