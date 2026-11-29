@@ -33,6 +33,10 @@ const path = require('path');
     // difficulty levels
     t('expert stats exist', Array.isArray(ST.expert));
     showMenu(); t('menu has EXPERT', document.getElementById('menu').innerText.includes('EXPERT'));
+    // number glow on tiles
+    const c = buildCell(5,'',false,0,0), n = c.querySelector('.num');
+    t('tile numbers glow', n && n.textContent === '5' && n.style.textShadow.includes('10px'));
+    t('empty tiles have no glow', !buildCell(0,'',false,0,0).querySelector('.num'));
     return out;
   });
   let fail = 0; for (const [n, ok] of results) { console.log((ok ? 'PASS ' : 'FAIL ') + n); if (!ok) fail++; }
