@@ -1,10 +1,13 @@
-name: Checks
+name: Checks and APK
 
 # Runs on every push to main, or by hand from the Actions tab ("Run workflow").
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write   # needed to update the "latest" release
 
 jobs:
   checks:
@@ -41,3 +44,24 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.ver }}
       - name: App tests
         run: node tests/run-tests.js
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android build tools
+        timeout-minutes: 5
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-34" > /dev/null
+      - name: Build APK (test key, installs over the last build)
+        run: |
+          export ANDROID_SDK="$ANDROID_HOME" KEYSTORE="$PWD/android/testkey/test.jks" KSPASS=testtest
+          bash android/build.sh
+      - name: Put APK on the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest android/build/MergeGrid.apk#MergeTitans.apk \
+            --title "Latest build" \
+            --notes "Built from commit ${GITHUB_SHA::7}. Download the APK below and install."

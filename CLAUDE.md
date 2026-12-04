@@ -4,7 +4,7 @@ Read this first in any new chat. Update "Done" and "Next" at the end of every wo
 Raven works from an Android phone (2 GB RAM, Android 12) by voice and doesn't write code. Claude writes, tests, pushes.
 
 ## What it is
-Merge Titans: Merge-number battle game. 1 player vs computer, or 2 players on one phone.
+Merge Titans: Merge-number battle game for Android (APK). 1 player vs computer, or 2 players on one phone.
 
 ## Rules
 - Add features, never remove existing ones (unless Raven says so).
@@ -16,7 +16,7 @@ Merge Titans: Merge-number battle game. 1 player vs computer, or 2 players on on
 - This repo is public on purpose. Don't make it private.
 
 ## How builds work
-Push to `main` → GitHub Actions runs the checks and `tests/run-tests.js`. (APK build on push is waiting on a signing-key decision.)
+Push to `main` → GitHub Actions runs the checks and `tests/run-tests.js`, then builds the APK (test key in `android/testkey/`) and puts it on the **"latest" release**. It's a phone app (APK), not a website. For Google Play, a separate upload key is made at first upload.
 Run `python3 .github/basic_checks.py` before pushing.
 
 ## More detail
