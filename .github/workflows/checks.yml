@@ -17,8 +17,19 @@ jobs:
           node-version: 22
       - name: Basic checks (code parses, links, JSON)
         run: python3 .github/basic_checks.py
-      - name: App tests
+      - name: Install Playwright
+        id: pw
         run: |
           npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
-          node tests/run-tests.js
+          echo "ver=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      # Keep a saved copy of the test browser between runs, so it isn't downloaded every time.
+      - name: Saved test browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.ver }}
+      - name: Install the test browser (skips the download when the saved copy is there)
+        timeout-minutes: 5
+        run: npx playwright install --with-deps chromium
+      - name: App tests
+        run: node tests/run-tests.js
