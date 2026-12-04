@@ -24,12 +24,20 @@ jobs:
           echo "ver=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
       # Keep a saved copy of the test browser between runs, so it isn't downloaded every time.
       - name: Saved test browser
-        uses: actions/cache@v4
+        id: pwcache
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.ver }}
       - name: Install the test browser (skips the download when the saved copy is there)
         timeout-minutes: 5
         run: npx playwright install --with-deps chromium
+      # Save it right away (not only when every test passes)
+      - name: Keep the test browser for next time
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.ver }}
       - name: App tests
         run: node tests/run-tests.js
