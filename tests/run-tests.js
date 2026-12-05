@@ -33,6 +33,11 @@ const path = require('path');
     // difficulty levels
     t('expert stats exist', Array.isArray(ST.expert));
     showMenu(); t('menu has EXPERT', document.getElementById('menu').innerText.includes('EXPERT'));
+    // menu titles are big (about twice the old 24px) and stay on the screen
+    const titleOk = () => { const h = [...document.querySelectorAll('.overlay h2')].filter(x => x.offsetParent).pop(); if (!h) return false; const r = document.createRange(); r.selectNodeContents(h); const b = r.getBoundingClientRect(); return parseFloat(getComputedStyle(h).fontSize) >= 40 && b.left >= 0 && b.right <= innerWidth; };
+    showMenu(); t('menu title big and fits', titleOk());
+    showSettings(); t('settings title big and fits', titleOk());
+    showHow(); t('how-to title big and fits', titleOk());
     return out;
   });
   let fail = 0; for (const [n, ok] of results) { console.log((ok ? 'PASS ' : 'FAIL ') + n); if (!ok) fail++; }
